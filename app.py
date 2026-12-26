@@ -67,8 +67,15 @@ def search(chunks, query, k=6):
 
 st.set_page_config(page_title="Ask your files")
 st.title("Ask your files")
-password = st.text_input("Password", type="password")
-if password != st.secrets["APP_PASSWORD"]:
+if not st.session_state.get("logged_in"):
+    with st.form("login"):
+        password = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Log in")
+    if submitted and password == st.secrets["APP_PASSWORD"]:
+        st.session_state.logged_in = True
+        st.rerun()
+    if submitted:
+        st.error("Wrong password")
     st.stop()
 with st.sidebar:
     uploads = st.file_uploader("Your files", accept_multiple_files=True)
