@@ -64,9 +64,6 @@ def search(chunks, query, k=6):
     q = embed((query,), "RETRIEVAL_QUERY")[0]
     scores = np.array([c["vector"] for c in chunks]) @ q
     return [chunks[i] for i in scores.argsort()[::-1][:k]]
-
-st.set_page_config(page_title="Ask your files")
-st.title("Ask your files")
 if not st.session_state.get("logged_in"):
     with st.form("login"):
         password = st.text_input("Password", type="password")
@@ -77,6 +74,10 @@ if not st.session_state.get("logged_in"):
     if submitted:
         st.error("Wrong password")
     st.stop()
+
+st.set_page_config(page_title="Ask your files")
+st.title("Ask your files")
+
 with st.sidebar:
     uploads = st.file_uploader("Your files", accept_multiple_files=True)
 
