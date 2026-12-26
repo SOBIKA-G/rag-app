@@ -44,6 +44,7 @@ def read_file(name, data):
         raise ValueError("this file type is not supported")
     return [("", text)]
 
+@st.cache_data(show_spinner="Reading file...")
 def make_chunks(name, data, size=1200, overlap=200):
     chunks = []
     for where, text in read_file(name, data):
