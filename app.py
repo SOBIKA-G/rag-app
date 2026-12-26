@@ -26,6 +26,19 @@ def read_file(name, data):
     if ext == "xlsx":
         sheets = pd.read_excel(io.BytesIO(data), sheet_name=None)
         return [(f"sheet {n}", df.to_csv(index=False)) for n, df in sheets.items()]
+
+    if ext in ("png", "jpg", "jpeg", "webp"):
+        client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+        mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+        result = client.models.generate_content(
+            model=MODEL,
+            contents=[
+                types.Part.from_bytes(data=data, mime_type=mime),
+                "Transcribe all text in this image, then describe what it shows, including charts and tables.",
+            ],
+        )
+        return [("image", result.text or "")]
+    
     text = data.decode("utf-8", errors="ignore")
     if "\x00" in text:
         raise ValueError("this file type is not supported")
